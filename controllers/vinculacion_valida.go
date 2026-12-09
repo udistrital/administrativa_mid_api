@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/astaxie/beego"
-	. "github.com/udistrital/golog"
+	"github.com/udistrital/golog"
 )
 
 type ValidarContratoController struct {
@@ -33,7 +33,7 @@ func (c *ValidarContratoController) ValidarContrato() {
 		beego.Error(err)
 		c.Abort("400")
 	}
-	m := NewMachine().Consult(reglasbase)
+	m := golog.NewMachine().Consult(reglasbase)
 
 	var a string
 

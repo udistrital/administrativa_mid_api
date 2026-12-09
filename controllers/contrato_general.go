@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/astaxie/beego"
-	"github.com/udistrital/administrativa_mid_api/utilidades"
 )
 
 // Contrato_generalController operations for Contrato_genral
@@ -126,8 +125,8 @@ func (c *Contrato_generalController) ListaContratoContratoSuscrito() {
 			if infoContrato != nil {
 				done := make(chan interface{})
 				defer close(done)
-				resch := utilidades.GenChanInterface(infoContrato...)
-				chdisponibilidades := utilidades.Digest(done, FormatoInfoContratoContratoSuscrito, resch, nil)
+				resch := genChanInterface(infoContrato...)
+				chdisponibilidades := digest(done, FormatoInfoContratoContratoSuscrito, resch, nil)
 				for contrato := range chdisponibilidades {
 					respuesta = append(respuesta, contrato.(map[string]interface{}))
 				}
