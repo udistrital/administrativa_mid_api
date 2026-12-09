@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"reflect"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/astaxie/beego"
@@ -233,4 +234,54 @@ func formatNumberString(x string, precision int, thousand string, decimal string
 	}
 
 	return result + extra
+}
+
+// funcion para generar canales de interface{}
+func genChanInterface(mp ...interface{}) <-chan interface{} {
+	out := make(chan interface{})
+	go func() {
+		for _, ch := range mp {
+			out <- ch
+		}
+		close(out)
+	}()
+	return out
+}
+
+// funcion para administrar las go rutines armadas para la consulta de solicitudes de rp.
+func digest(done <-chan interface{}, f func(interface{}, ...interface{}) interface{}, in <-chan interface{}, params []interface{}) (outchan <-chan interface{}) {
+	out := make(chan interface{})
+	var wg sync.WaitGroup
+	const numDigesters = 20
+	wg.Add(numDigesters)
+	for i := 0; i < numDigesters; i++ {
+		go func() {
+			defer func() {
+				// recover from panic if one occured. Set err to nil otherwise.
+				if recover() != nil {
+					fmt.Println("defer launch")
+					wg.Done()
+
+				}
+			}()
+			digester(done, f, params, in, out)
+			wg.Done()
+		}()
+	}
+	go func() {
+		wg.Wait()
+		close(out)
+	}()
+	return out
+}
+
+func digester(done <-chan interface{}, f func(interface{}, ...interface{}) interface{}, params []interface{}, in <-chan interface{}, out chan<- interface{}) {
+	for intfc := range in {
+		res := f(intfc, params...)
+		select {
+		case out <- res:
+		case <-done:
+			return
+		}
+	}
 }

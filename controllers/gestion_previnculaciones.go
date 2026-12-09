@@ -9,7 +9,7 @@ import (
 
 	"github.com/astaxie/beego"
 	"github.com/udistrital/administrativa_mid_api/models"
-	. "github.com/udistrital/golog"
+	"github.com/udistrital/golog"
 )
 
 // PreliquidacionController operations for Preliquidacion
@@ -259,7 +259,7 @@ func CalcularSalarioPrecontratacion(docentes_a_vincular []models.VinculacionDoce
 			return docentes_a_insertar, err
 		}
 		reglasbase = reglasbase + predicados
-		m := NewMachine().Consult(reglasbase)
+		m := golog.NewMachine().Consult(reglasbase)
 		beego.Info("m: ", m)
 		contratos := m.ProveAll("valor_contrato(" + strings.ToLower(nivelAcademico) + "," + docente.IdPersona + "," + vigencia + ",X).")
 		for _, solution := range contratos {

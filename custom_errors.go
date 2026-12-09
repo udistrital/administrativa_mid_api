@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"net/http"
 )
@@ -11,42 +10,22 @@ type outJSON struct {
 	Status int    `json:"status"`
 }
 
-var out bytes.Buffer
-
-func genericError(rw http.ResponseWriter, customError outJSON) (err error) {
-	cj, err := json.Marshal(customError)
-	if err != nil {
-		return
-	}
-	if err = json.Indent(&out, cj, "", "\t"); err != nil {
-		return
-	}
-	if _, err = out.WriteTo(rw); err != nil {
-		return
-	}
-	return nil
+func writeJSONError(rw http.ResponseWriter, msg string, status int) {
+	_ = json.NewEncoder(rw).Encode(outJSON{Err: msg, Status: status})
 }
 
-func forgivenJSONPage(rw http.ResponseWriter, r *http.Request) {
-	if err := genericError(rw, outJSON{Err: "The page you have requested is forbidden", Status: 403}); err != nil {
-		panic(err) //Nunca debe pasar
-	}
+func forgivenJSONPage(rw http.ResponseWriter, _ *http.Request) {
+	writeJSONError(rw, "The page you have requested is forbidden", http.StatusForbidden)
 }
 
-func notFoundJSONPage(rw http.ResponseWriter, r *http.Request) {
-	if err := genericError(rw, outJSON{Err: "This entrypoint not exist", Status: 404}); err != nil {
-		panic(err) //Nunca debe pasar
-	}
+func notFoundJSONPage(rw http.ResponseWriter, _ *http.Request) {
+	writeJSONError(rw, "This entrypoint not exist", http.StatusNotFound)
 }
 
-func badRequestJSONPage(rw http.ResponseWriter, r *http.Request) {
-	if err := genericError(rw, outJSON{Err: "bad syntax or bad request", Status: 400}); err != nil {
-		panic(err) //Nunca debe pasar
-	}
+func badRequestJSONPage(rw http.ResponseWriter, _ *http.Request) {
+	writeJSONError(rw, "bad syntax or bad request", http.StatusBadRequest)
 }
 
-func notValidJSONPage(rw http.ResponseWriter, r *http.Request) {
-	if err := genericError(rw, outJSON{Err: "This element is not validable", Status: 233}); err != nil {
-		panic(err) //Nunca debe pasar
-	}
+func notValidJSONPage(rw http.ResponseWriter, _ *http.Request) {
+	writeJSONError(rw, "This element is not validable", 233)
 }

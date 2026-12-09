@@ -31,16 +31,7 @@ func (c *ExpedirResolucionController) URLMapping() {
 // @Failure 403 body is empty
 // @router /expedir [post]
 func (c *ExpedirResolucionController) Expedir() {
-	amazon := orm.NewOrm()
-	flyway := orm.NewOrm()
-	err := amazon.Using("default")
-	if err != nil {
-		beego.Error(err)
-	}
-	err = flyway.Using("flywayAdmin")
-	if err != nil {
-		beego.Error(err)
-	}
+	o := orm.NewOrm()
 	var m models.ExpedicionResolucion
 	var temp int
 	var cdve int
@@ -94,7 +85,7 @@ func (c *ExpedirResolucionController) Expedir() {
 					if err := getJson(beego.AppConfig.String("UrlcrudAgora")+"/informacion_proveedor/?query=NumDocumento:"+strconv.Itoa(contrato.Contratista), &proveedor); err == nil {
 						if proveedor != nil { //Nuevo If
 							temp = proveedor[0].Id
-							_, err = amazon.Raw("INSERT INTO argo.contrato_general(numero_contrato, vigencia, objeto_contrato, plazo_ejecucion, forma_pago, ordenador_gasto, sede_solicitante, dependencia_solicitante, contratista, unidad_ejecucion, valor_contrato, justificacion, descripcion_forma_pago, condiciones, unidad_ejecutora, fecha_registro, tipologia_contrato, tipo_compromiso, modalidad_seleccion, procedimiento, regimen_contratacion, tipo_gasto, tema_gasto_inversion, origen_presupueso, origen_recursos, tipo_moneda, tipo_control, observaciones, supervisor,clase_contratista, tipo_contrato, lugar_ejecucion) VALUES (?, ?, ?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)", contrato.Id, contrato.VigenciaContrato, contrato.ObjetoContrato, contrato.PlazoEjecucion, contrato.FormaPago.Id, contrato.OrdenadorGasto, contrato.SedeSolicitante, contrato.DependenciaSolicitante, temp, contrato.UnidadEjecucion.Id, contrato.ValorContrato, contrato.Justificacion, contrato.DescripcionFormaPago, contrato.Condiciones, contrato.UnidadEjecutora, contrato.FechaRegistro.Format(time.RFC1123), contrato.TipologiaContrato, contrato.TipoCompromiso, contrato.ModalidadSeleccion, contrato.Procedimiento, contrato.RegimenContratacion, contrato.TipoGasto, contrato.TemaGastoInversion, contrato.OrigenPresupueso, contrato.OrigenRecursos, contrato.TipoMoneda, contrato.TipoControl, contrato.Observaciones, contrato.Supervisor.Id, contrato.ClaseContratista, contrato.TipoContrato.Id, contrato.LugarEjecucion.Id).Exec()
+							_, err = o.Raw("INSERT INTO argo.contrato_general(numero_contrato, vigencia, objeto_contrato, plazo_ejecucion, forma_pago, ordenador_gasto, sede_solicitante, dependencia_solicitante, contratista, unidad_ejecucion, valor_contrato, justificacion, descripcion_forma_pago, condiciones, unidad_ejecutora, fecha_registro, tipologia_contrato, tipo_compromiso, modalidad_seleccion, procedimiento, regimen_contratacion, tipo_gasto, tema_gasto_inversion, origen_presupueso, origen_recursos, tipo_moneda, tipo_control, observaciones, supervisor,clase_contratista, tipo_contrato, lugar_ejecucion) VALUES (?, ?, ?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)", contrato.Id, contrato.VigenciaContrato, contrato.ObjetoContrato, contrato.PlazoEjecucion, contrato.FormaPago.Id, contrato.OrdenadorGasto, contrato.SedeSolicitante, contrato.DependenciaSolicitante, temp, contrato.UnidadEjecucion.Id, contrato.ValorContrato, contrato.Justificacion, contrato.DescripcionFormaPago, contrato.Condiciones, contrato.UnidadEjecutora, contrato.FechaRegistro.Format(time.RFC1123), contrato.TipologiaContrato, contrato.TipoCompromiso, contrato.ModalidadSeleccion, contrato.Procedimiento, contrato.RegimenContratacion, contrato.TipoGasto, contrato.TemaGastoInversion, contrato.OrigenPresupueso, contrato.OrigenRecursos, contrato.TipoMoneda, contrato.TipoControl, contrato.Observaciones, contrato.Supervisor.Id, contrato.ClaseContratista, contrato.TipoContrato.Id, contrato.LugarEjecucion.Id).Exec()
 							//If insert contrato_general
 							if err == nil {
 								aux1 := contrato.Id
@@ -144,98 +135,34 @@ func (c *ExpedirResolucionController) Expedir() {
 														fmt.Println("Vinculacion docente actualizada y lista, vamos por la otra")
 													} else { // If 1 - vinculacion_docente
 														fmt.Println("He fallado un poquito en If 1 - vinculacion_docente, solucioname!!! ", err)
-														err = amazon.Rollback()
-														if err != nil {
-															beego.Error(err)
-														}
-														err = flyway.Rollback()
-														if err != nil {
-															beego.Error(err)
-														}
 														return
 													}
 												} else { // If 2 - contrato_disponibilidad
 													fmt.Println("He fallado un poquito en  If 2 - contrato_disponibilidad, solucioname!!!", err)
-													err = amazon.Rollback()
-													if err != nil {
-														beego.Error(err)
-													}
-													err = flyway.Rollback()
-													if err != nil {
-														beego.Error(err)
-													}
 													return
 												}
 											} else { // If 2.5.1 - Get disponibildad
 												fmt.Println("He fallado un poquito en If 2.5.1 - Get disponibildad, solucioname!!!", err)
-												err = amazon.Rollback()
-												if err != nil {
-													beego.Error(err)
-												}
-												err = flyway.Rollback()
-												if err != nil {
-													beego.Error(err)
-												}
 												return
 											}
 										} else { // If 2.5.2 - Get disponibildad_apropiacion
 											fmt.Println("He fallado un poquito en If 2.5.2 - Get disponibildad_apropiacion, solucioname!!!", err)
-											err = amazon.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
-											err = flyway.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
 											return
 										}
 									} else { // If 3 - Acta_inicio
 										fmt.Println("He fallado un poquito en If 3 - Acta_inicio, solucioname!!!", err)
-										err = amazon.Rollback()
-										if err != nil {
-											beego.Error(err)
-										}
-										err = flyway.Rollback()
-										if err != nil {
-											beego.Error(err)
-										}
 										return
 									}
 								} else { // If 4 - contrato_estado
 									fmt.Println("He fallado un poquito en If 4 - contrato_estado, solucioname!!!", err)
-									err = amazon.Rollback()
-									if err != nil {
-										beego.Error(err)
-									}
-									err = flyway.Rollback()
-									if err != nil {
-										beego.Error(err)
-									}
 									return
 								}
 							} else { //If insert contrato_general
 								fmt.Println("He fallado un poquito en insert contrato_general, solucioname!!!", err)
-								err = amazon.Rollback()
-								if err != nil {
-									beego.Error(err)
-								}
-								err = flyway.Rollback()
-								if err != nil {
-									beego.Error(err)
-								}
 								return
 							}
 						} else { // Nuevo If
 							fmt.Println("He fallado un poquito en If 5 - Informacion_Proveedor nuevo, solucioname!!!", err)
-							err = amazon.Rollback()
-							if err != nil {
-								beego.Error(err)
-							}
-							err = flyway.Rollback()
-							if err != nil {
-								beego.Error(err)
-							}
 							c.Ctx.Output.SetStatus(233)
 							err = c.Ctx.Output.Body([]byte("No existe el docente con número de documento " + strconv.Itoa(contrato.Contratista) + " en Ágora"))
 							if err != nil {
@@ -245,26 +172,10 @@ func (c *ExpedirResolucionController) Expedir() {
 						}
 					} else { // If 5 - Informacion_Proveedor
 						fmt.Println("He fallado un poquito en If 5 - Informacion_Proveedor, solucioname!!!", err)
-						err = amazon.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
-						err = flyway.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
 						return
 					}
 				} else { //If 8 - Vinculacion_docente (GET)
 					fmt.Println("He fallado un poquito en If 8 - Vinculacion_docente (GET), solucioname!!!", err)
-					err = amazon.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
-					err = flyway.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
 					return
 				}
 			} // for vinculaciones
@@ -288,72 +199,24 @@ func (c *ExpedirResolucionController) Expedir() {
 						c.Data["json"] = v
 					} else { //If 9 - Resolucion_estado
 						fmt.Println("He fallado un poquito en If 9 - Resolucion_estado, solucioname!!!", err)
-						err = amazon.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
-						err = flyway.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
 						return
 					}
 				} else { //If 10 - Resolucion (PUT)
 					fmt.Println("He fallado un poquito en If 10 - Resolucion (PUT), solucioname!!! ", err)
-					err = amazon.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
-					err = flyway.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
 					return
 				}
 			} else { //If 11 - Resolucion (GET)
 				fmt.Println("He fallado un poquito en If 11 - Resolucion (GET), solucioname!!! ", err)
-				err = amazon.Rollback()
-				if err != nil {
-					beego.Error(err)
-				}
-				err = flyway.Rollback()
-				if err != nil {
-					beego.Error(err)
-				}
 				return
 			}
 		} else { //If 12 - Consecutivo contrato_general
 			fmt.Println("He fallado un poquito en If 12 - Consecutivo contrato_general, solucioname!!! ", err)
-			err = amazon.Rollback()
-			if err != nil {
-				beego.Error(err)
-			}
-			err = flyway.Rollback()
-			if err != nil {
-				beego.Error(err)
-			}
 			return
 		}
 
 	} else { //If 13 - Unmarshal
 		fmt.Println("He fallado un poquito en If 13 - Unmarshal, solucioname!!! ", err)
-		err = amazon.Rollback()
-		if err != nil {
-			beego.Error(err)
-		}
-		err = flyway.Rollback()
-		if err != nil {
-			beego.Error(err)
-		}
 		return
-	}
-	err = amazon.Commit()
-	if err != nil {
-		fmt.Println(err)
-	}
-	err = flyway.Commit()
-	if err != nil {
-		fmt.Println(err)
 	}
 	c.ServeJSON()
 }
@@ -479,16 +342,6 @@ func (c *ExpedirResolucionController) ValidarDatosExpedicion() {
 // @Failure 403 body is empty
 // @router /cancelar [post]
 func (c *ExpedirResolucionController) Cancelar() {
-	amazon := orm.NewOrm()
-	flyway := orm.NewOrm()
-	err := amazon.Using("default")
-	if err != nil {
-		beego.Error(err)
-	}
-	err = flyway.Using("flywayAdmin")
-	if err != nil {
-		beego.Error(err)
-	}
 	var m models.ExpedicionCancelacion
 	var response interface{}
 	//var datosAnular models.DatosAnular
@@ -546,122 +399,42 @@ func (c *ExpedirResolucionController) Cancelar() {
 											c.Data["json"] = v
 										} else { //If  Resolucion_estado (post)
 											fmt.Println("He fallado un poquito en If  Resolucion_estado (post), solucioname!!! ", err)
-											err = amazon.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
-											err = flyway.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
 											return
 										}
 									} else { //If Resolucion (PUT)
 										fmt.Println("He fallado un poquito en If Resolucion (PUT), solucioname!!! ", err)
-										err = amazon.Rollback()
-										if err != nil {
-											beego.Error(err)
-										}
-										err = flyway.Rollback()
-										if err != nil {
-											beego.Error(err)
-										}
 										return
 									}
 								} else { // If Resolucion (GET)
 									fmt.Println("He fallado un poquito en If Resolucion (PUT), solucioname!!! ", err)
-									err = amazon.Rollback()
-									if err != nil {
-										beego.Error(err)
-									}
-									err = flyway.Rollback()
-									if err != nil {
-										beego.Error(err)
-									}
 									return
 								}
 							} else { // If contrato_estado (post)
 								fmt.Println("He fallado un poquito en If Resolucion (GET), solucioname!!! ", err)
-								err = amazon.Rollback()
-								if err != nil {
-									beego.Error(err)
-								}
-								err = flyway.Rollback()
-								if err != nil {
-									beego.Error(err)
-								}
 								return
 							}
 						} else { // If acta_inicio (post)
 							fmt.Println("He fallado un poquito en If Acta_Inicio (POST), solucioname!!! ", err)
-							err = amazon.Rollback()
-							if err != nil {
-								beego.Error(err)
-							}
-							err = flyway.Rollback()
-							if err != nil {
-								beego.Error(err)
-							}
 							return
 						}
 					} else { // if acta_inicio (get)
 						fmt.Println("He fallado un poquito en if acta_inicio (GET), solucioname!!! ", err)
-						err = amazon.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
-						err = flyway.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
 						return
 					}
 				} else { // if contrato_cancelado (post)
 					fmt.Println("He fallado un poquito en if contrato_cancelado (post), solucioname!!! ", err)
-					err = amazon.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
-					err = flyway.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
 					return
 				}
 			} else {
 				//If vinculacion_docente (get)
 				fmt.Println("He fallado un poquito en If vinculacion_docente (get), solucioname!!! ", err)
-				err = amazon.Rollback()
-				if err != nil {
-					beego.Error(err)
-				}
-				err = flyway.Rollback()
-				if err != nil {
-					beego.Error(err)
-				}
 				return
 			}
 		} // for vinculaciones
 
 	} else { //If 13 - Unmarshal
 		fmt.Println("He fallado un poquito en If 13 - Unmarshal, solucioname!!! ", err)
-		err = amazon.Rollback()
-		if err != nil {
-			beego.Error(err)
-		}
-		err = flyway.Rollback()
-		if err != nil {
-			beego.Error(err)
-		}
 		return
-	}
-	err = amazon.Commit()
-	if err != nil {
-		fmt.Println(err)
-	}
-	err = flyway.Commit()
-	if err != nil {
-		fmt.Println(err)
 	}
 	c.ServeJSON()
 }
@@ -673,16 +446,7 @@ func (c *ExpedirResolucionController) Cancelar() {
 // @Failure 403 body is empty
 // @router /expedirModificacion [post]
 func (c *ExpedirResolucionController) ExpedirModificacion() {
-	amazon := orm.NewOrm()
-	flyway := orm.NewOrm()
-	err := amazon.Using("default")
-	if err != nil {
-		beego.Error(err)
-	}
-	err = flyway.Using("flywayAdmin")
-	if err != nil {
-		beego.Error(err)
-	}
+	o := orm.NewOrm()
 	var m models.ExpedicionResolucion
 	var temp int
 	var cdve int
@@ -773,14 +537,6 @@ func (c *ExpedirResolucionController) ExpedirModificacion() {
 											fmt.Println("Acta anterior cancelada en la fecha indicada")
 										} else {
 											fmt.Println("He fallado un poquito en If put acta_inicio cancelando, solucioname!!!", err)
-											err = amazon.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
-											err = flyway.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
 											return
 										}
 										// Calcula el valor del nuevo contrato con base en las semanas desde la fecha inicio escogida hasta la nueva fecha fin y las nuevas horas
@@ -809,14 +565,6 @@ func (c *ExpedirResolucionController) ExpedirModificacion() {
 										salario, err := CalcularValorContratoReduccion(vinc, semanasRestantes, horasIniciales, v.NivelAcademico)
 										if err != nil {
 											fmt.Println("He fallado en cálculo del contrato reducción, solucioname!!!", err)
-											err = amazon.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
-											err = flyway.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
 											return
 										}
 										// Si es de posgrado calcula el valor que se le ha pagado hasta la fecha de inicio y se resta del total que debe quedar con la reducción
@@ -831,7 +579,7 @@ func (c *ExpedirResolucionController) ExpedirModificacion() {
 										beego.Info(contrato.ValorContrato)
 									}
 									if contrato.ValorContrato > 0 {
-										_, err = amazon.Raw("INSERT INTO argo.contrato_general(numero_contrato, vigencia, objeto_contrato, plazo_ejecucion, forma_pago, ordenador_gasto, sede_solicitante, dependencia_solicitante, contratista, unidad_ejecucion, valor_contrato, justificacion, descripcion_forma_pago, condiciones, unidad_ejecutora, fecha_registro, tipologia_contrato, tipo_compromiso, modalidad_seleccion, procedimiento, regimen_contratacion, tipo_gasto, tema_gasto_inversion, origen_presupueso, origen_recursos, tipo_moneda, tipo_control, observaciones, supervisor,clase_contratista, tipo_contrato, lugar_ejecucion) VALUES (?, ?, ?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)", contrato.Id, contrato.VigenciaContrato, contrato.ObjetoContrato, contrato.PlazoEjecucion, contrato.FormaPago.Id, contrato.OrdenadorGasto, contrato.SedeSolicitante, contrato.DependenciaSolicitante, temp, contrato.UnidadEjecucion.Id, contrato.ValorContrato, contrato.Justificacion, contrato.DescripcionFormaPago, contrato.Condiciones, contrato.UnidadEjecutora, contrato.FechaRegistro.Format(time.RFC1123), contrato.TipologiaContrato, contrato.TipoCompromiso, contrato.ModalidadSeleccion, contrato.Procedimiento, contrato.RegimenContratacion, contrato.TipoGasto, contrato.TemaGastoInversion, contrato.OrigenPresupueso, contrato.OrigenRecursos, contrato.TipoMoneda, contrato.TipoControl, contrato.Observaciones, contrato.Supervisor.Id, contrato.ClaseContratista, contrato.TipoContrato.Id, contrato.LugarEjecucion.Id).Exec()
+										_, err = o.Raw("INSERT INTO argo.contrato_general(numero_contrato, vigencia, objeto_contrato, plazo_ejecucion, forma_pago, ordenador_gasto, sede_solicitante, dependencia_solicitante, contratista, unidad_ejecucion, valor_contrato, justificacion, descripcion_forma_pago, condiciones, unidad_ejecutora, fecha_registro, tipologia_contrato, tipo_compromiso, modalidad_seleccion, procedimiento, regimen_contratacion, tipo_gasto, tema_gasto_inversion, origen_presupueso, origen_recursos, tipo_moneda, tipo_control, observaciones, supervisor,clase_contratista, tipo_contrato, lugar_ejecucion) VALUES (?, ?, ?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)", contrato.Id, contrato.VigenciaContrato, contrato.ObjetoContrato, contrato.PlazoEjecucion, contrato.FormaPago.Id, contrato.OrdenadorGasto, contrato.SedeSolicitante, contrato.DependenciaSolicitante, temp, contrato.UnidadEjecucion.Id, contrato.ValorContrato, contrato.Justificacion, contrato.DescripcionFormaPago, contrato.Condiciones, contrato.UnidadEjecutora, contrato.FechaRegistro.Format(time.RFC1123), contrato.TipologiaContrato, contrato.TipoCompromiso, contrato.ModalidadSeleccion, contrato.Procedimiento, contrato.RegimenContratacion, contrato.TipoGasto, contrato.TemaGastoInversion, contrato.OrigenPresupueso, contrato.OrigenRecursos, contrato.TipoMoneda, contrato.TipoControl, contrato.Observaciones, contrato.Supervisor.Id, contrato.ClaseContratista, contrato.TipoContrato.Id, contrato.LugarEjecucion.Id).Exec()
 										//If insert contrato_general
 										if err == nil {
 
@@ -879,123 +627,43 @@ func (c *ExpedirResolucionController) ExpedirModificacion() {
 																	fmt.Println("Vinculacion docente actualizada y lista, vamos por la otra")
 																} else { // If 1 - vinculacion_docente
 																	fmt.Println("He fallado un poquito en If 1 - vinculacion_docente, solucioname!!! ", err)
-																	err = amazon.Rollback()
-																	if err != nil {
-																		beego.Error(err)
-																	}
-																	err = flyway.Rollback()
-																	if err != nil {
-																		beego.Error(err)
-																	}
 																	return
 																}
 															} else { // If 2 - contrato_disponibilidad
 																fmt.Println("He fallado un poquito en  If 2 - contrato_disponibilidad, solucioname!!!", err)
-																err = amazon.Rollback()
-																if err != nil {
-																	beego.Error(err)
-																}
-																err = flyway.Rollback()
-																if err != nil {
-																	beego.Error(err)
-																}
 																return
 															}
 														} else { // If 2.5.1 - Get disponibildad
 															fmt.Println("He fallado un poquito en If 2.5.1 - Get disponibildad, solucioname!!!", err)
-															err = amazon.Rollback()
-															if err != nil {
-																beego.Error(err)
-															}
-															err = flyway.Rollback()
-															if err != nil {
-																beego.Error(err)
-															}
 															return
 														}
 													} else { // If 2.5.2 - Get disponibildad_apropiacion
 														fmt.Println("He fallado un poquito en If 2.5.2 - Get disponibildad_apropiacion, solucioname!!!", err)
-														err = amazon.Rollback()
-														if err != nil {
-															beego.Error(err)
-														}
-														err = flyway.Rollback()
-														if err != nil {
-															beego.Error(err)
-														}
 														return
 													}
 												} else { // If 3 - Acta_inicio
 													fmt.Println("He fallado un poquito en If 3 - Acta_inicio, solucioname!!!", err)
-													err = amazon.Rollback()
-													if err != nil {
-														beego.Error(err)
-													}
-													err = flyway.Rollback()
-													if err != nil {
-														beego.Error(err)
-													}
 													return
 												}
 											} else { // If 4 - contrato_estado
 												fmt.Println("He fallado un poquito en If 4 - contrato_estado, solucioname!!!", err)
-												err = amazon.Rollback()
-												if err != nil {
-													beego.Error(err)
-												}
-												err = flyway.Rollback()
-												if err != nil {
-													beego.Error(err)
-												}
 												return
 											}
 										} else { //If insert contrato_general
 											fmt.Println("He fallado un poquito en insert contrato_general, solucioname!!!", err)
-											err = amazon.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
-											err = flyway.Rollback()
-											if err != nil {
-												beego.Error(err)
-											}
 											return
 										}
 									}
 								} else { //If get acta_inicio cancelando
 									fmt.Println("He fallado un poquito en If get acta_inicio cancelando, solucioname!!!", err)
-									err = amazon.Rollback()
-									if err != nil {
-										beego.Error(err)
-									}
-									err = flyway.Rollback()
-									if err != nil {
-										beego.Error(err)
-									}
 									return
 								}
 							} else { //If modificacion_vinculacion
 								fmt.Println("He fallado un poquito en If modificacion_vinculacion, solucioname!!!", err)
-								err = amazon.Rollback()
-								if err != nil {
-									beego.Error(err)
-								}
-								err = flyway.Rollback()
-								if err != nil {
-									beego.Error(err)
-								}
 								return
 							}
 						} else { // Nuevo If
 							fmt.Println("He fallado un poquito en If 5 - Informacion_Proveedor nuevo, solucioname!!!", err)
-							err = amazon.Rollback()
-							if err != nil {
-								beego.Error(err)
-							}
-							err = flyway.Rollback()
-							if err != nil {
-								beego.Error(err)
-							}
 							c.Ctx.Output.SetStatus(233)
 							err = c.Ctx.Output.Body([]byte("No existe el docente con número de documento " + strconv.Itoa(contrato.Contratista) + " en Ágora"))
 							if err != nil {
@@ -1005,26 +673,10 @@ func (c *ExpedirResolucionController) ExpedirModificacion() {
 						}
 					} else { // If 5 - Informacion_Proveedor
 						fmt.Println("He fallado un poquito en If 5 - Informacion_Proveedor, solucioname!!!", err)
-						err = amazon.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
-						err = flyway.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
 						return
 					}
 				} else { //If 8 - Vinculacion_docente (GET)
 					fmt.Println("He fallado un poquito en If 8 - Vinculacion_docente (GET), solucioname!!!", err)
-					err = amazon.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
-					err = flyway.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
 					return
 				}
 			} // for vinculaciones
@@ -1048,72 +700,24 @@ func (c *ExpedirResolucionController) ExpedirModificacion() {
 						c.Data["json"] = v
 					} else { //If 9 - Resolucion_estado
 						fmt.Println("He fallado un poquito en If 9 - Resolucion_estado, solucioname!!!", err)
-						err = amazon.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
-						err = flyway.Rollback()
-						if err != nil {
-							beego.Error(err)
-						}
 						return
 					}
 				} else { //If 10 - Resolucion (PUT)
 					fmt.Println("He fallado un poquito en If 10 - Resolucion (PUT), solucioname!!! ", err)
-					err = amazon.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
-					err = flyway.Rollback()
-					if err != nil {
-						beego.Error(err)
-					}
 					return
 				}
 			} else { //If 11 - Resolucion (GET)
 				fmt.Println("He fallado un poquito en If 11 - Resolucion (GET), solucioname!!! ", err)
-				err = amazon.Rollback()
-				if err != nil {
-					beego.Error(err)
-				}
-				err = flyway.Rollback()
-				if err != nil {
-					beego.Error(err)
-				}
 				return
 			}
 		} else { //If 12 - Consecutivo contrato_general
 			fmt.Println("He fallado un poquito en If 12 - Consecutivo contrato_general, solucioname!!! ", err)
-			err = amazon.Rollback()
-			if err != nil {
-				beego.Error(err)
-			}
-			err = flyway.Rollback()
-			if err != nil {
-				beego.Error(err)
-			}
 			return
 		}
 
 	} else { //If 13 - Unmarshal
 		fmt.Println("He fallado un poquito en If 13 - Unmarshal, solucioname!!! ", err)
-		err = amazon.Rollback()
-		if err != nil {
-			beego.Error(err)
-		}
-		err = flyway.Rollback()
-		if err != nil {
-			beego.Error(err)
-		}
 		return
-	}
-	err = amazon.Commit()
-	if err != nil {
-		fmt.Println(err)
-	}
-	err = flyway.Commit()
-	if err != nil {
-		fmt.Println(err)
 	}
 	c.ServeJSON()
 }
